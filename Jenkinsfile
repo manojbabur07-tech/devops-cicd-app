@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -43,6 +42,18 @@ pipeline {
         stage('Package') {
             steps {
                 sh 'mvn -B package -DskipTests'
+            }
+        }
+
+        stage('Publish to GitHub Packages') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'github-packages-creds',
+                    usernameVariable: 'GITHUB_USER',
+                    passwordVariable: 'GITHUB_TOKEN'
+                )]) {
+                    sh 'mvn deploy -DskipTests -s settings.xml'
+                }
             }
         }
 
