@@ -86,6 +86,15 @@ pipeline {
             }
         }
 
+        stage('Deploy') {
+            steps {
+                sh """
+                    docker rm -f devops-cicd-container || true
+                    docker run -d --name devops-cicd-container -p 8081:8080 ${DOCKER_IMAGE}:latest
+                """
+            }
+        }
+
         stage('Archive Artifact') {
             steps {
                 archiveArtifacts(
